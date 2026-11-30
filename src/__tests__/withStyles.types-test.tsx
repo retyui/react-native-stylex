@@ -1,4 +1,5 @@
 import React, { JSX, FC, forwardRef } from "react";
+import type { TextInputInstance } from "react-native";
 import { TextInput } from "react-native";
 
 import { makeUseStyles } from "../makeUseStyles";
@@ -60,7 +61,8 @@ import { InferInjectedStyledProps, withStyles } from "../withStyles";
     a: boolean;
   }
 
-  const WithRef = forwardRef<TextInput, Props>(
+  // React Native 0.88 types `TextInput`'s ref as `TextInputInstance`.
+  const WithRef = forwardRef<TextInputInstance, Props>(
     function Component(props, ref): JSX.Element | null {
       props.styles.root.color = "";
 

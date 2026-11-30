@@ -21,8 +21,8 @@ const useStyles = createUseStylesWithoutTheme(() => {
   };
 });
 
-it("should use the same styles object to reduce memory usage", () => {
-  const { result } = renderHook(() => ({
+it("should use the same styles object to reduce memory usage", async () => {
+  const { result } = await renderHook(() => ({
     stl1: useStyles(),
     stl2: useStyles(),
   }));
@@ -30,15 +30,15 @@ it("should use the same styles object to reduce memory usage", () => {
   expect(result.current.stl1).toBe(result.current.stl2);
 });
 
-it("should update styles when dependency changed", () => {
-  const { result } = renderHook(() => ({
+it("should update styles when dependency changed", async () => {
+  const { result } = await renderHook(() => ({
     stl1: useStyles(),
     stl2: useStyles(),
   }));
 
   const initialResult = { ...result.current };
 
-  act(() => {
+  await act(() => {
     emit();
   });
 
@@ -48,14 +48,14 @@ it("should update styles when dependency changed", () => {
   expect(initialResult.stl2).not.toBe(updatedResult.stl2);
 });
 
-it("should return the same style when component rerender", () => {
+it("should return the same style when component rerender", async () => {
   const mockUseStyles = jest.fn(useStyles);
 
-  const { result, rerender } = renderHook(() => mockUseStyles());
+  const { result, rerender } = await renderHook(() => mockUseStyles());
 
   const initialResult = result.current;
 
-  rerender({});
+  await rerender({});
 
   const updatedResult = result.current;
 

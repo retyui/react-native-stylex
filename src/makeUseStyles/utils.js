@@ -1,4 +1,4 @@
-/* eslint-disable react-hooks/immutability */
+/* eslint-disable react-hooks/immutability, react-hooks/refs */
 import { useEffect, useRef, useState } from "react";
 
 import { getDependency } from "../dependencyRegistry";

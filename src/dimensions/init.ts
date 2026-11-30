@@ -12,6 +12,11 @@ const state = { window: get("window"), screen: get("screen") };
 const windowEventEmitter = createEventEmitter(WINDOW_DEPENDENCY_KEY);
 const screenEventEmitter = createEventEmitter(SCREEN_DEPENDENCY_KEY);
 
+interface DimensionsChange {
+  window: ScaledSize;
+  screen: ScaledSize;
+}
+
 const isNotEqual = (a: ScaledSize, b: ScaledSize) =>
   a.width !== b.width || a.height !== b.height;
 
@@ -23,7 +28,9 @@ addDependency(SCREEN_DEPENDENCY_KEY, (handler: () => void) =>
   screenEventEmitter.on(handler),
 );
 
-addEventListener("change", ({ window, screen }) => {
+// `Dimensions.addEventListener` is typed as `Function` in the generated React
+// Native 0.88 types, so the handler parameters need an explicit annotation.
+addEventListener("change", ({ window, screen }: DimensionsChange) => {
   if (isNotEqual(screen, state.screen)) {
     state.screen = screen;
 

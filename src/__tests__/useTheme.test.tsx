@@ -3,18 +3,16 @@ import { renderHook } from "@testing-library/react-native";
 import { ThemeProvider } from "../context";
 import { useTheme } from "../useTheme";
 
-it("should throw an error when context value wasn't passed", () => {
-  expect(() => {
-    renderHook(() => useTheme());
-  }).toThrow();
+it("should throw an error when context value wasn't passed", async () => {
+  await expect(renderHook(() => useTheme())).rejects.toThrow();
 });
 
-it("should not throw an error", () => {
+it("should not throw an error", async () => {
   const theme = { test: "theme" };
 
-  expect(() => {
+  await expect(
     renderHook(() => useTheme(), {
       wrapper: (p) => <ThemeProvider {...p} value={theme} />,
-    });
-  }).not.toThrow();
+    }),
+  ).resolves.not.toThrow();
 });
