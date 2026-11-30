@@ -2,25 +2,31 @@
 
 This project adheres to [Semantic Versioning](http://semver.org/).
 
+## 5.0.1
+
+### Patch Changes
+
+- [`7e0a854`](https://github.com/retyui/react-native-stylex/commit/7e0a85410115eba2afdd596654316aec86a14fda) Thanks [@retyui](https://github.com/retyui)! - Publish via npm trusted publishing with provenance
+
 # 5.0.0
 
 🚨 **BREAKING CHANGES:**
+
 - Remove support for deprecated `react-native-dark-mode`
 - React 19 **required**
 - `forceRerender` emit re-renders properly (prev. re-renders might be skipped in case `true -> false -> true`)
 
 Changes:
+
 - Eslint flat config
 - Update dev dependencies
 - Added React Compiler annotations
 - Reduce npm pkg. size by removing `makeUseStyles/test-type.js `
 - Update `prettier`
 
-
 # 4.2.0
 
-- Update save-area types and use `initialMetrics` by default 
-
+- Update save-area types and use `initialMetrics` by default
 
 # 4.1.1
 
