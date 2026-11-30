@@ -76,11 +76,12 @@ jobs:
           ' CHANGELOG.md > notes.md
 
           if [ -n "$PREV_TAG" ]; then
+            PKG=$(node -p "require('./package.json').name")
             {
               echo
               echo "**Full Changelog**: https://github.com/${{ github.repository }}/compare/$PREV_TAG...$VERSION"
               echo
-              echo "**npm diff**: https://npmfs.com/compare/react-native-stylex/$PREV_TAG/$VERSION/"
+              echo "**npm diff**: [$PREV_TAG...$VERSION](https://npmfs.com/compare/$PKG/${PREV_TAG#v}/${VERSION#v}/)"
             } >> notes.md
           fi
 
