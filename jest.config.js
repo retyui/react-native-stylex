@@ -4,7 +4,7 @@ const { name: displayName } = require("./package");
 module.exports = {
   displayName,
   testEnvironment: "node",
-  preset: "react-native",
+  preset: "@react-native/jest-preset",
   cacheDirectory: resolve(__dirname, "./node_modules/.jestcache"),
   moduleFileExtensions: ["ts", "tsx", "js"],
   testRegex: "\\.test\\.(js|ts)x?$",

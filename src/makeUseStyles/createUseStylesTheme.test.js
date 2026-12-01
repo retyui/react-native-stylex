@@ -9,13 +9,13 @@ import { onUse } from "../dependencyUsage";
 
 import { createUseStylesTheme } from "./createUseStylesTheme";
 
-it("should create styles using a theme", () => {
+it("should create styles using a theme", async () => {
   const mockGetStyles = jest.fn(({ colors }) => ({
     root: { color: colors.red },
   }));
 
   const useStyles = createUseStylesTheme(mockGetStyles);
-  const { result } = renderHook(() => useStyles(), {
+  const { result } = await renderHook(() => useStyles(), {
     wrapper: (p) => <ThemeProvider {...p} value={{ colors: { red: "red" } }} />,
   });
 
@@ -24,7 +24,7 @@ it("should create styles using a theme", () => {
   });
 });
 
-it("should create styles once", () => {
+it("should create styles once", async () => {
   const theme = { colors: { red: "red" } };
   const mockGetStyles = jest.fn(({ colors }) => ({
     root: { color: colors.red },
@@ -32,7 +32,7 @@ it("should create styles once", () => {
 
   const useStyles = createUseStylesTheme(mockGetStyles);
 
-  renderHook(
+  await renderHook(
     () => {
       useStyles();
       useStyles();
@@ -46,32 +46,32 @@ it("should create styles once", () => {
   expect(mockGetStyles).toHaveBeenCalledTimes(1);
 });
 
-it("should not update styles when component rerender", () => {
+it("should not update styles when component rerender", async () => {
   const theme = { colors: { red: "red" } };
   const mockGetStyles = jest.fn(({ colors }) => ({
     root: { color: colors.red },
   }));
 
   const useStyles = createUseStylesTheme(mockGetStyles);
-  const MyComp = (props) => {
+  const MyComp = () => {
     useStyles();
-    return props.a;
+    return null;
   };
   const MyCompWithProvider = ({ value = theme, a = 0 }) => (
     <ThemeProvider value={value}>
       <MyComp a={a} />
     </ThemeProvider>
   );
-  const { rerender } = render(<MyCompWithProvider />);
+  const { rerender } = await render(<MyCompWithProvider />);
 
-  rerender(<MyCompWithProvider value={theme} a={1} />);
-  rerender(<MyCompWithProvider value={theme} a={2} />);
-  rerender(<MyCompWithProvider value={theme} a={3} />);
+  await rerender(<MyCompWithProvider value={theme} a={1} />);
+  await rerender(<MyCompWithProvider value={theme} a={2} />);
+  await rerender(<MyCompWithProvider value={theme} a={3} />);
 
   expect(mockGetStyles).toHaveBeenCalledTimes(1);
 });
 
-it("should use memoized styles when component rerender", () => {
+it("should use memoized styles when component rerender", async () => {
   const theme = { colors: { red: "red" } };
   const mockGetStyles = jest.fn(({ colors }) => ({
     root: { color: colors.red },
@@ -79,22 +79,22 @@ it("should use memoized styles when component rerender", () => {
 
   const result = createRef();
   const useStyles = createUseStylesTheme(mockGetStyles);
-  const MyComp = (props) => {
+  const MyComp = () => {
     result.current = useStyles();
-    return props.a;
+    return null;
   };
   const MyCompWithProvider = ({ value = theme, a = 0 }) => (
     <ThemeProvider value={value}>
       <MyComp a={a} />
     </ThemeProvider>
   );
-  const { rerender } = render(<MyCompWithProvider />);
+  const { rerender } = await render(<MyCompWithProvider />);
 
   const initialStyles = result.current;
 
-  rerender(<MyCompWithProvider value={theme} a={1} />);
-  rerender(<MyCompWithProvider value={theme} a={2} />);
-  rerender(<MyCompWithProvider value={theme} a={3} />);
+  await rerender(<MyCompWithProvider value={theme} a={1} />);
+  await rerender(<MyCompWithProvider value={theme} a={2} />);
+  await rerender(<MyCompWithProvider value={theme} a={3} />);
 
   const afterUpdateStyles = result.current;
 
@@ -127,7 +127,7 @@ it.skip("should update styles when theme was changed", () => {
   expect(mockGetStyles).toHaveBeenCalledTimes(2);
 });
 
-it("should update styles when dependency changed", () => {
+it("should update styles when dependency changed", async () => {
   const theme = { colors: { red: "red" } };
   const TEST_DEPENDENCY_KEY = `test_${Math.random()}`;
   const { on, emit } = createEventEmitter(TEST_DEPENDENCY_KEY);
@@ -144,11 +144,11 @@ it("should update styles when dependency changed", () => {
 
   const useStyles = createUseStylesTheme(mockGetStyles);
 
-  renderHook(() => useStyles(), {
+  await renderHook(() => useStyles(), {
     wrapper: (p) => <ThemeProvider {...p} value={theme} />,
   });
 
-  act(() => {
+  await act(() => {
     emit();
   });
 
