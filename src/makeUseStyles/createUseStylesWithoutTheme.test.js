@@ -1,3 +1,4 @@
+import { StrictMode } from "react";
 import { act, renderHook } from "@testing-library/react-native";
 
 import { createEventEmitter } from "../createEventEmitter";
@@ -46,6 +47,34 @@ it("should update styles when dependency changed", async () => {
 
   expect(initialResult.stl1).not.toBe(updatedResult.stl1);
   expect(initialResult.stl2).not.toBe(updatedResult.stl2);
+});
+
+it("should update styles when dependency changed in StrictMode", async () => {
+  const { result } = await renderHook(() => useStyles(), {
+    wrapper: StrictMode,
+  });
+
+  const initialResult = result.current;
+
+  await act(() => {
+    emit();
+  });
+
+  expect(result.current).not.toBe(initialResult);
+});
+
+it("should stop updating after unmount", async () => {
+  const { result, unmount } = await renderHook(() => useStyles());
+
+  await unmount();
+
+  const lastResult = result.current;
+
+  await act(() => {
+    emit();
+  });
+
+  expect(result.current).toBe(lastResult);
 });
 
 it("should return the same style when component rerender", async () => {
