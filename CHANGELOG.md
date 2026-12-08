@@ -2,6 +2,12 @@
 
 This project adheres to [Semantic Versioning](http://semver.org/).
 
+## 5.0.2
+
+### Patch Changes
+
+- [#21](https://github.com/retyui/react-native-stylex/pull/21) [`3160d55`](https://github.com/retyui/react-native-stylex/commit/3160d551d5e3335ad5aab613d85b9231060a860a) Thanks [@retyui](https://github.com/retyui)! - Fix `makeUseStyles` hooks losing their dependency subscription under React `<StrictMode>` (and `<Activity>`), which left components with stale styles after Dimensions, appearance or media-query changes
+
 ## 5.0.1
 
 ### Patch Changes
