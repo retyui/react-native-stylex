@@ -1,37 +1,27 @@
-/* eslint-disable react-hooks/immutability, react-hooks/refs */
-import { useEffect, useRef, useState } from "react";
+/* eslint-disable react-hooks/immutability */
+import { useEffect, useState } from "react";
 
 import { getDependency } from "../dependencyRegistry";
 import { getUsing } from "../dependencyUsage";
 import { optimizeDependencies } from "../dimensions/utils";
 
-/* istanbul ignore next */
-const noop = () => {};
-
 export const useForceUpdate = (scope) => {
-  "use no memo";
-  const unsubscribeRef = useRef(noop);
   const setState = useState(0)[1];
 
-  if (unsubscribeRef.current === noop) {
+  // Subscribe in an effect (not during render), so the subscription is
+  // re-created when React re-runs effects without re-rendering (StrictMode,
+  // <Activity>) and is never leaked by renders that don't commit (Suspense).
+  useEffect(() => {
     const forceRerender = () => setState((val) => val + 1);
 
     scope.forceUpdate = scope.forceUpdate.concat(forceRerender);
 
-    unsubscribeRef.current = () => {
+    return () => {
       scope.forceUpdate = scope.forceUpdate.filter(
         (fn) => fn !== forceRerender,
       );
     };
-  }
-
-  useEffect(
-    () => () => {
-      unsubscribeRef.current();
-      unsubscribeRef.current = noop;
-    },
-    [],
-  );
+  }, [scope, setState]);
 };
 
 export const getDependenciesKeys = () =>

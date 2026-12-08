@@ -1,5 +1,5 @@
 /* eslint-disable react/prop-types */
-import { createRef } from "react";
+import { createRef, StrictMode } from "react";
 import { act, render, renderHook } from "@testing-library/react-native";
 
 import { ThemeProvider } from "../context";
@@ -153,4 +153,45 @@ it("should update styles when dependency changed", async () => {
   });
 
   expect(mockGetStyles).toHaveBeenCalledTimes(2);
+});
+
+it("should update styles when dependency changed in StrictMode", async () => {
+  const theme = { colors: { red: "red" } };
+  const TEST_DEPENDENCY_KEY = `test_${Math.random()}`;
+  const { on, emit } = createEventEmitter(TEST_DEPENDENCY_KEY);
+  const mockGetStyles = jest.fn(({ colors }) => {
+    // simulate using a dependency
+    onUse(TEST_DEPENDENCY_KEY);
+
+    return {
+      root: { color: colors.red },
+    };
+  });
+
+  addDependency(TEST_DEPENDENCY_KEY, (handler) => on(handler));
+
+  const result = createRef();
+  const useStyles = createUseStylesTheme(mockGetStyles);
+  const MyComp = () => {
+    result.current = useStyles();
+    return null;
+  };
+
+  // `StrictMode` has to be the root element to double-invoke effects
+  await render(
+    <StrictMode>
+      <ThemeProvider value={theme}>
+        <MyComp />
+      </ThemeProvider>
+    </StrictMode>,
+  );
+
+  const initialStyles = result.current;
+
+  await act(() => {
+    emit();
+  });
+
+  expect(mockGetStyles).toHaveBeenCalledTimes(2);
+  expect(result.current).not.toBe(initialStyles);
 });
