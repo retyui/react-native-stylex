@@ -1,4 +1,4 @@
-import { StrictMode } from "react";
+import { StrictMode, useLayoutEffect } from "react";
 import { act, renderHook } from "@testing-library/react-native";
 
 import { createEventEmitter } from "../createEventEmitter";
@@ -58,6 +58,25 @@ it("should update styles when dependency changed in StrictMode", async () => {
 
   await act(() => {
     emit();
+  });
+
+  expect(result.current).not.toBe(initialResult);
+});
+
+it("should update styles when dependency changed before the effect subscribed", async () => {
+  let initialResult;
+
+  const { result } = await renderHook(() => {
+    const styles = useStyles();
+
+    // Layout effects run after render but before passive effects, so this
+    // emits before useForceUpdate has subscribed
+    useLayoutEffect(() => {
+      initialResult = styles;
+      emit();
+    }, []);
+
+    return styles;
   });
 
   expect(result.current).not.toBe(initialResult);

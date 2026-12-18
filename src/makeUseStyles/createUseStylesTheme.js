@@ -12,12 +12,14 @@ export function createUseStylesTheme(getStyles) {
     // Dependencies of every cached theme's styles
     keys: [],
     unsubscribe: () => {},
+    version: 0,
   };
 
   function onUpdate() {
     // Clear all styles to recreate them after dependencies update
     scope.styles = new WeakMap();
     scope.keys = [];
+    scope.version += 1;
     scope.forceUpdate.forEach((fn) => fn());
   }
 
