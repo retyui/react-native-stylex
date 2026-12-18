@@ -110,3 +110,13 @@ it("should return the same style when component rerender", async () => {
   expect(mockUseStyles).toHaveBeenCalledTimes(2);
   expect(initialResult).toBe(updatedResult);
 });
+
+it("should create styles without dependencies", async () => {
+  const useStylesWithoutDependencies = createUseStylesWithoutTheme(() => ({
+    root: { color: "red" },
+  }));
+
+  const { result } = await renderHook(() => useStylesWithoutDependencies());
+
+  expect(result.current).toEqual({ root: { color: "red" } });
+});
