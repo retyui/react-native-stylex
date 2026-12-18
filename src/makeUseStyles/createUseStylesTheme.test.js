@@ -1,5 +1,5 @@
 /* eslint-disable react/prop-types */
-import { createRef, StrictMode } from "react";
+import { createRef, StrictMode, useLayoutEffect } from "react";
 import { act, render, renderHook } from "@testing-library/react-native";
 
 import { ThemeProvider } from "../context";
@@ -191,6 +191,46 @@ it("should update styles when dependency changed in StrictMode", async () => {
   await act(() => {
     emit();
   });
+
+  expect(mockGetStyles).toHaveBeenCalledTimes(2);
+  expect(result.current).not.toBe(initialStyles);
+});
+
+it("should update styles when dependency changed before the effect subscribed", async () => {
+  const theme = { colors: { red: "red" } };
+  const TEST_DEPENDENCY_KEY = `test_${Math.random()}`;
+  const { on, emit } = createEventEmitter(TEST_DEPENDENCY_KEY);
+  const mockGetStyles = jest.fn(({ colors }) => {
+    // simulate using a dependency
+    onUse(TEST_DEPENDENCY_KEY);
+
+    return {
+      root: { color: colors.red },
+    };
+  });
+
+  addDependency(TEST_DEPENDENCY_KEY, (handler) => on(handler));
+
+  const useStyles = createUseStylesTheme(mockGetStyles);
+  let initialStyles;
+
+  const { result } = await renderHook(
+    () => {
+      const styles = useStyles();
+
+      // Layout effects run after render but before passive effects, so this
+      // emits before useForceUpdate has subscribed
+      useLayoutEffect(() => {
+        initialStyles = styles;
+        emit();
+      }, []);
+
+      return styles;
+    },
+    {
+      wrapper: (p) => <ThemeProvider {...p} value={theme} />,
+    },
+  );
 
   expect(mockGetStyles).toHaveBeenCalledTimes(2);
   expect(result.current).not.toBe(initialStyles);
