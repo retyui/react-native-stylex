@@ -9,23 +9,30 @@ export function createUseStylesTheme(getStyles) {
   const scope = {
     styles: new WeakMap(),
     forceUpdate: [],
+    // Dependencies of every cached theme's styles
+    keys: [],
     unsubscribe: () => {},
   };
 
   function onUpdate() {
     // Clear all styles to recreate them after dependencies update
     scope.styles = new WeakMap();
+    scope.keys = [];
     scope.forceUpdate.forEach((fn) => fn());
   }
 
   function initStyle(theme) {
-    scope.unsubscribe();
     resetUsing();
 
     const style = StyleSheet.create(getStyles(theme));
-    const keys = getDependenciesKeys();
+    // Keep the dependencies of styles cached for other themes subscribed
+    const keys = [...new Set([...scope.keys, ...getDependenciesKeys()])].sort();
 
-    scope.unsubscribe = subscribe(keys, onUpdate);
+    if (keys.join() !== scope.keys.join()) {
+      scope.unsubscribe();
+      scope.keys = keys;
+      scope.unsubscribe = subscribe(keys, onUpdate);
+    }
 
     return style;
   }

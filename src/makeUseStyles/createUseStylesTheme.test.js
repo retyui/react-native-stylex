@@ -195,3 +195,52 @@ it("should update styles when dependency changed in StrictMode", async () => {
   expect(mockGetStyles).toHaveBeenCalledTimes(2);
   expect(result.current).not.toBe(initialStyles);
 });
+
+it("should keep dependencies of every theme subscribed", async () => {
+  const lightTheme = { usesDependency: true };
+  const darkTheme = { usesDependency: false };
+  const TEST_DEPENDENCY_KEY = `test_${Math.random()}`;
+  const { on, emit } = createEventEmitter(TEST_DEPENDENCY_KEY);
+  const mockGetStyles = jest.fn(({ usesDependency }) => {
+    if (usesDependency) {
+      // simulate using a dependency only for some themes
+      onUse(TEST_DEPENDENCY_KEY);
+    }
+
+    return {
+      root: { color: "red" },
+    };
+  });
+
+  addDependency(TEST_DEPENDENCY_KEY, (handler) => on(handler));
+
+  const lightResult = createRef();
+  const useStyles = createUseStylesTheme(mockGetStyles);
+  const LightComp = () => {
+    lightResult.current = useStyles();
+    return null;
+  };
+  const DarkComp = () => {
+    useStyles();
+    return null;
+  };
+
+  await render(
+    <>
+      <ThemeProvider value={lightTheme}>
+        <LightComp />
+      </ThemeProvider>
+      <ThemeProvider value={darkTheme}>
+        <DarkComp />
+      </ThemeProvider>
+    </>,
+  );
+
+  const initialLightStyles = lightResult.current;
+
+  await act(() => {
+    emit();
+  });
+
+  expect(lightResult.current).not.toBe(initialLightStyles);
+});
