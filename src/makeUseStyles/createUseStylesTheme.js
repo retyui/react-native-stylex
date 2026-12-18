@@ -10,11 +10,13 @@ export function createUseStylesTheme(getStyles) {
     styles: new WeakMap(),
     forceUpdate: [],
     unsubscribe: () => {},
+    version: 0,
   };
 
   function onUpdate() {
     // Clear all styles to recreate them after dependencies update
     scope.styles = new WeakMap();
+    scope.version += 1;
     scope.forceUpdate.forEach((fn) => fn());
   }
 

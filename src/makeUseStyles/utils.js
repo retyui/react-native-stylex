@@ -7,6 +7,7 @@ import { optimizeDependencies } from "../dimensions/utils";
 
 export const useForceUpdate = (scope) => {
   const setState = useState(0)[1];
+  const renderedVersion = scope.version;
 
   // Subscribe in an effect (not during render), so the subscription is
   // re-created when React re-runs effects without re-rendering (StrictMode,
@@ -16,12 +17,18 @@ export const useForceUpdate = (scope) => {
 
     scope.forceUpdate = scope.forceUpdate.concat(forceRerender);
 
+    // A dependency may have changed between render and this effect, while
+    // nothing was subscribed yet: re-render to pick up the new styles
+    if (scope.version !== renderedVersion) {
+      forceRerender();
+    }
+
     return () => {
       scope.forceUpdate = scope.forceUpdate.filter(
         (fn) => fn !== forceRerender,
       );
     };
-  }, [scope, setState]);
+  }, [scope, setState, renderedVersion]);
 };
 
 export const getDependenciesKeys = () =>

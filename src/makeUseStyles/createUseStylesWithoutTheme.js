@@ -9,11 +9,13 @@ export function createUseStylesWithoutTheme(getStyles) {
     style: null,
     forceUpdate: [],
     unsubscribe: () => {},
+    version: 0,
   };
 
   function onUpdate() {
     // Recreate style after dependencies update
     initStyle();
+    scope.version += 1;
     scope.forceUpdate.forEach((fn) => fn());
   }
 
