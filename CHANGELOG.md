@@ -2,6 +2,18 @@
 
 This project adheres to [Semantic Versioning](http://semver.org/).
 
+## 5.0.2
+
+### Patch Changes
+
+- [#25](https://github.com/retyui/react-native-stylex/pull/25) [`e5471ee`](https://github.com/retyui/react-native-stylex/commit/e5471eec2370c2ff951fa4ba158dffd8796d5820) Thanks [@retyui](https://github.com/retyui)! - Fix the internal event emitter removing every subscription of a callback when only one of them was unsubscribed
+
+- [#23](https://github.com/retyui/react-native-stylex/pull/23) [`e3973fb`](https://github.com/retyui/react-native-stylex/commit/e3973fbfd646c7aa06343b07d5586882de82ccd2) Thanks [@retyui](https://github.com/retyui)! - Fix `makeUseStyles` hooks keeping stale styles when a Dimensions, appearance or media-query change happens after a component renders but before its effects run
+
+- [#21](https://github.com/retyui/react-native-stylex/pull/21) [`3160d55`](https://github.com/retyui/react-native-stylex/commit/3160d551d5e3335ad5aab613d85b9231060a860a) Thanks [@retyui](https://github.com/retyui)! - Fix `makeUseStyles` hooks losing their dependency subscription under React `<StrictMode>` (and `<Activity>`), which left components with stale styles after Dimensions, appearance or media-query changes
+
+- [#24](https://github.com/retyui/react-native-stylex/pull/24) [`cfd5dfe`](https://github.com/retyui/react-native-stylex/commit/cfd5dfe40e63f15594fdc461ebf0a23913cf5836) Thanks [@retyui](https://github.com/retyui)! - Fix `makeUseStyles` with a theme dropping the dependency subscriptions of one theme's styles when styles for another theme were created, which left those styles stale after Dimensions, appearance or media-query changes
+
 ## 5.0.1
 
 ### Patch Changes
