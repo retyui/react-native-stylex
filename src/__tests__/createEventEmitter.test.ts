@@ -35,3 +35,17 @@ it("should throw error when no subscribed functions", () => {
 
   a.emit();
 });
+
+it("should keep other subscriptions of the same handler when unsubscribe", () => {
+  const a = createEventEmitter("duplicate");
+  const handler = jest.fn();
+
+  const unsub1 = a.on(handler);
+  const _unsub2 = a.on(handler);
+
+  unsub1();
+
+  a.emit();
+
+  expect(handler).toHaveBeenCalledTimes(1);
+});
